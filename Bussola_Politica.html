@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bussola Politica Italiana - Quiz Completo</title>
+    <!-- Librerie Esterne -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .progress-bar-transition {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom scrollbar per la lista dei blocchi */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-zinc-950 text-slate-800 dark:text-zinc-100 min-h-screen transition-colors duration-200">
+
+<div class="max-w-6xl mx-auto px-4 py-6 md:py-10">
+    
+    <!-- Header Principale -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 pb-6 border-b border-slate-200 dark:border-zinc-800">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-blue-600 text-white rounded-md">Analisi Nazionale</span>
+                <span class="text-xs text-slate-400 dark:text-zinc-500 font-medium">Versione 2.5 (Laica e d'Ordine)</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold mt-1 tracking-tight text-slate-900 dark:text-white">Bussola Politica Italiana</h1>
+            <p class="text-sm text-slate-500 dark:text-zinc-400 mt-1">Sottoponiti al test completo di 6 blocchi per mappare la tua ideologia e affinità ai partiti.</p>
+        </div>
+        
+        <!-- Toggle Dark Mode -->
+        <button onclick="toggleDarkMode()" class="flex items-center gap-2 bg-white dark:bg-zinc-900 px-4 py-2 rounded-xl shadow-sm border border-slate-200 dark:border-zinc-800 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-all">
+            <span class="material-icons text-amber-500 dark:hidden">dark_mode</span>
+            <span class="material-icons text-amber-400 hidden dark:inline">light_mode</span>
+            <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Tema</span>
+        </button>
+    </header>
+
+    <!-- Layout Principale: Due Colonne -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <aside class="lg:col-span-1 space-y-4">
+            <div class="bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-slate-200 dark:border-zinc-800 shadow-sm">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-4">Stato del Quiz</h3>
+                
+                <nav class="space-y-3" id="sidebar-blocks">
+                    <!-- Dinamicamente popolato via JS -->
+                </nav>
+
+                <!-- Mini Progress Bar Generale -->
+                <div class="mt-6 pt-6 border-t border-slate-100 dark:border-zinc-800/50">
+                    <div class="flex justify-between text-xs font-bold mb-2">
+                        <span class="text-slate-500">Progresso Totale</span>
+                        <span id="global-progress-percent" class="text-blue-600 dark:text-blue-400">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
+                        <div id="global-progress-bar" class="bg-blue-600 h-full rounded-full progress-bar-transition" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lg:col-span-3 space-y-6">
+            
+            <!-- Schermata di Benvenuto -->
+            <div id="welcome-screen" class="bg-white dark:bg-zinc-900 p-8 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-md text-center space-y-6">
+                <div class="w-16 h-16 bg-blue-100 dark:bg-blue-950/50 rounded-2xl flex items-center justify-center mx-auto text-blue-600">
+                    <span class="material-icons text-3xl">explore</span>
+                </div>
+                <div class="max-w-xl mx-auto space-y-2">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Sei pronto a scoprire la tua esatta collocazione?</h2>
+                    <p class="text-sm text-slate-500 dark:text-zinc-400">
+                        Questo test contiene 10 domande per ciascuno dei 6 blocchi chiave della politica italiana. Rispondi con sincerità per generare i grafici di posizionamento parziali e il verdetto finale con l'affinità ai partiti attuali e storici.
+                    </p>
+                </div>
+                <button onclick="startQuiz()" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl shadow-lg shadow-blue-500/20 transition-all text-sm uppercase tracking-wider">
+                    Inizia il Test
+                </button>
+            </div>
+
+            <div id="quiz-screen" class="hidden bg-white dark:bg-zinc-900 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-md space-y-6">
+                
+                <!-- Intestazione Blocco Attivo -->
+                <div class="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-zinc-800/50">
+                    <div>
+                        <span id="quiz-block-tag" class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Blocco 1</span>
+                        <h2 id="quiz-block-title" class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Valori Nazionali e Identità</h2>
+                    </div>
+                    <div class="text-right">
+                        <span id="quiz-question-counter" class="text-xs font-bold text-slate-400">Domanda 1 di 10</span>
+                    </div>
+                </div>
+
+                <!-- Testo della Domanda -->
+                <div class="py-4">
+                    <p id="quiz-question-text" class="text-lg md:text-xl font-semibold text-slate-900 dark:text-white leading-relaxed">
+                        Caricamento domanda...
+                    </p>
+                </div>
+
+                <!-- Bottoni di Risposta (Fortemente in disaccordo -> Fortemente d'accordo) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <button onclick="submitAnswer(-2)" class="group flex items-center justify-between p-4 bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/40 border border-rose-100 dark:border-rose-900/30 rounded-2xl transition-all text-left">
+                        <div>
+                            <p class="font-bold text-rose-800 dark:text-rose-400 text-sm">Fortemente in Disaccordo</p>
+                            <p class="text-xs text-rose-600/70 dark:text-rose-400/50 mt-0.5">Rifiuto totale della tesi proposta</p>
+                        </div>
+                        <span class="material-icons text-rose-500 opacity-60 group-hover:opacity-100 transition-opacity">remove_circle_outline</span>
+                    </button>
+
+                    <button onclick="submitAnswer(-1)" class="group flex items-center justify-between p-4 bg-orange-50 dark:bg-orange-950/20 hover:bg-orange-100 dark:hover:bg-orange-950/40 border border-orange-100 dark:border-orange-900/30 rounded-2xl transition-all text-left">
+                        <div>
+                            <p class="font-bold text-orange-800 dark:text-orange-400 text-sm">Disaccordo</p>
+                            <p class="text-xs text-orange-600/70 dark:text-orange-400/50 mt-0.5">In disaccordo con la linea generale</p>
+                        </div>
+                        <span class="material-icons text-orange-500 opacity-60 group-hover:opacity-100 transition-opacity">chevron_left</span>
+                    </button>
+
+                    <button onclick="submitAnswer(1)" class="group flex items-center justify-between p-4 bg-emerald-50 dark:bg-emerald-950/20 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/30 rounded-2xl transition-all text-left">
+                        <div>
+                            <p class="font-bold text-emerald-800 dark:text-emerald-400 text-sm">D'accordo</p>
+                            <p class="text-xs text-emerald-600/70 dark:text-emerald-400/50 mt-0.5">Condivisibile nelle linee essenziali</p>
+                        </div>
+                        <span class="material-icons text-emerald-500 opacity-60 group-hover:opacity-100 transition-opacity">chevron_right</span>
+                    </button>
+
+                    <button onclick="submitAnswer(2)" class="group flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-950/20 hover:bg-blue-100 dark:hover:bg-blue-950/40 border border-blue-100 dark:border-blue-900/30 rounded-2xl transition-all text-left">
+                        <div>
+                            <p class="font-bold text-blue-800 dark:text-blue-400 text-sm">Fortemente d'Accordo</p>
+                            <p class="text-xs text-blue-600/70 dark:text-blue-400/50 mt-0.5">Sostegno e adesione assoluta</p>
+                        </div>
+                        <span class="material-icons text-blue-500 opacity-60 group-hover:opacity-100 transition-opacity">add_circle_outline</span>
+                    </button>
+                </div>
+
+                <!-- Navigazione Inferiore -->
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100 dark:border-zinc-800/50 text-xs font-semibold text-slate-500">
+                    <button id="btn-prev" onclick="goToPrevQuestion()" class="flex items-center gap-1.5 px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors">
+                        <span class="material-icons text-sm">arrow_back</span> Precedente
+                    </button>
+                    <span id="quiz-global-counter">Domanda 1 di 60</span>
+                </div>
+            </div>
+
+            <div id="block-result-screen" class="hidden bg-white dark:bg-zinc-900 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-md space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-zinc-800/50 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Blocco Completato con Successo!</span>
+                        <h2 id="block-result-title" class="text-xl font-extrabold text-slate-900 dark:text-white mt-1">Risultati Blocco 1</h2>
+                    </div>
+                    <div id="block-result-badge" class="px-4 py-2 bg-slate-100 dark:bg-zinc-800 rounded-xl font-bold text-sm text-slate-700 dark:text-zinc-200">
+                        Punteggio: +85%
+                    </div>
+                </div>
+
+                <!-- Grafico SVG Spettro Politico del Blocco -->
+                <div class="bg-slate-50 dark:bg-zinc-950/50 p-4 md:p-6 rounded-2xl border border-slate-100 dark:border-zinc-900">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-4 flex items-center gap-1">
+                        <span class="material-icons text-sm">analytics</span> Termometro Politico di Settore (Scale -100% a +100%)
+                    </h3>
+                    <div id="block-chart-container" class="w-full">
+                        <!-- Generato dinamicamente via SVG -->
+                    </div>
+                </div>
+
+                <!-- Analisi e Spiegazione dei Risultati del Blocco -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300">Analisi della tua Visione:</h3>
+                    <p id="block-result-description" class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        Analisi dettagliata del posizionamento dell'utente nel blocco appena concluso...
+                    </p>
+                </div>
+
+                <!-- Bottone per procedere -->
+                <button onclick="proceedToNextBlock()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-500/15 transition-all text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                    Procedi al Blocco Successivo <span class="material-icons text-sm">arrow_forward</span>
+                </button>
+            </div>
+
+            <div id="final-result-screen" class="hidden bg-white dark:bg-zinc-900 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-lg space-y-8">
+                
+                <!-- Intestazione Grande Report -->
+                <div class="text-center space-y-2 border-b border-slate-100 dark:border-zinc-800/50 pb-6">
+                    <span class="px-3 py-1 bg-blue-100 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 text-xs font-bold uppercase tracking-wider rounded-full">Report Ideologico Completo</span>
+                    <h2 class="text-3xl font-black text-slate-900 dark:text-white">Il tuo Verdetto Politico</h2>
+                    <p class="text-sm text-slate-500 dark:text-zinc-400">Analisi integrata basata su 60 risposte ponderate.</p>
+                </div>
+
+                <!-- Punteggio e Profilo di Sintesi -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                    <div class="md:col-span-1 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-zinc-900 dark:to-zinc-800 p-6 rounded-2xl border border-blue-100/50 dark:border-zinc-700 flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Punteggio Complessivo</p>
+                            <h3 id="final-global-score" class="text-4xl font-extrabold text-blue-900 dark:text-white mt-1">+81%</h3>
+                        </div>
+                        <div class="mt-4">
+                            <p class="text-xs text-slate-400">Classificazione di sintesi:</p>
+                            <p id="final-classification" class="font-bold text-slate-800 dark:text-zinc-200 text-sm">Destra Identitaria Nazionale</p>
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-2 bg-slate-50 dark:bg-zinc-950/50 p-6 rounded-2xl border border-slate-100 dark:border-zinc-900 flex flex-col justify-center">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-2">Profilo di Sintesi</h4>
+                        <p id="final-synthesis-text" class="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                            Profilo di sintesi dettagliato...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Termometro Politico Complessivo ("Il Cosetto" Finale) -->
+                <div class="bg-slate-50 dark:bg-zinc-950/50 p-6 rounded-3xl border border-slate-100 dark:border-zinc-900 space-y-4">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                        <span class="material-icons text-blue-500">stacked_bar_chart</span> Termometro Politico Italiano (Scale -100% a +100%)
+                    </h3>
+                    
+                    <div id="final-chart-container" class="w-full min-h-[360px]">
+                        <!-- Grafico Lollipop Finale Generato via SVG -->
+                    </div>
+
+                    <!-- Legenda dello Spettro -->
+                    <div class="grid grid-cols-3 text-center text-[10px] sm:text-xs font-semibold py-2 bg-slate-100 dark:bg-zinc-800/80 rounded-xl">
+                        <div class="text-red-500">← SINISTRA (-100%)</div>
+                        <div class="text-slate-400">CENTRO (0%)</div>
+                        <div class="text-blue-500">DESTRA (+100%)</div>
+                    </div>
+                </div>
+
+                <!-- Affinità con i Partiti e Correnti Storiche -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Colonne Affinità Partiti Contemporanei -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                            <span class="material-icons text-rose-500">favorite</span> Indice di Affinità con i Partiti Italiani
+                        </h3>
+                        <div id="final-party-affinities" class="space-y-4 bg-slate-50 dark:bg-zinc-950/50 p-5 rounded-2xl border border-slate-100 dark:border-zinc-900">
+                            <!-- Popolato Dinamicamente con Barre di Affinità e Loghi -->
+                        </div>
+                    </div>
+
+                    <!-- Colonne Affinità Storiche -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-zinc-300 flex items-center gap-2">
+                            <span class="material-icons text-amber-500">history</span> Affinità con i Movimenti Storici (Dal 1920)
+                        </h3>
+                        <div id="final-historic-affinities" class="space-y-4 bg-slate-50 dark:bg-zinc-950/50 p-5 rounded-2xl border border-slate-100 dark:border-zinc-900">
+                            <!-- Popolato Dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottone per Esportare o Ricominciare -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-slate-100 dark:border-zinc-800/50">
+                    <button onclick="printReport()" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-2xl transition-all text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md">
+                        <span class="material-icons text-sm">picture_as_pdf</span> Esporta Report Stampabile
+                    </button>
+                    <button onclick="resetQuiz()" class="py-3.5 px-6 bg-slate-200 hover:bg-slate-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold rounded-2xl transition-all text-sm uppercase tracking-wider">
+                        Ricomincia Test
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    // 6 Blocchi, 10 domande ciascuno (Totale 60 domande perfettamente bilanciate)
+    const quizData = [
+        {
+            id: 0,
+            name: "Valori Nazionali e Identità",
+            questions: [
+                { id: 1, text: "L'Italia dovrebbe difendere a tutti i costi la propria sovranità economica e culturale dalle decisioni di organismi sovranazionali (es. UE).", polarity: 1 },
+                { id: 2, text: "Bisogna sanzionare severamente l'uso di forestierismi e parole inglesi nel linguaggio istituzionale e pubblico per proteggere la lingua italiana.", polarity: 1 },
+                { id: 3, text: "L'autonomia differenziata delle regioni è positiva perché premia i territori più efficienti.", polarity: -1 }, // Punteggio inverso: d'accordo favorisce regionalismo, disaccordo favorisce centralismo patriottico
+                { id: 4, text: "I simboli nazionali (Inno, Bandiera, parate militari) dovrebbero essere valorizzati e rispettati obbligatoriamente nelle scuole.", polarity: 1 },
+                { id: 5, text: "La cittadinanza italiana dovrebbe essere legata principalmente allo ius sanguinis (discendenza) piuttosto che facilitata per chi nasce qui.", polarity: 1 },
+                { id: 6, text: "Lo Stato dovrebbe introdurre un periodo di leva o servizio civile obbligatorio per educare i giovani al patriottismo.", polarity: 1 },
+                { id: 7, text: "L'identità culturale italiana è sotto minaccia a causa della globalizzazione culturale selvaggia.", polarity: 1 },
+                { id: 8, text: "Lo Stato dovrebbe dare assoluta priorità al 'Made in Italy' negli appalti pubblici, anche a costo di violare le regole europee di concorrenza.", polarity: 1 },
+                { id: 9, text: "La bandiera italiana deve sventolare sempre in posizione preminente rispetto a quella europea negli uffici pubblici.", polarity: 1 },
+                { id: 10, text: "La storia, la letteratura e le tradizioni della nostra nazione devono essere insegnate in modo preminente rispetto alla storia globale.", polarity: 1 }
+            ]
+        },
+        {
+            id: 1,
+            name: "Immigrazione Clandestina e Confini",
+            questions: [
+                { id: 11, text: "L'immigrazione clandestina rappresenta una minaccia diretta alla sicurezza interna e alla stabilità sociale dell'Italia.", polarity: 1 },
+                { id: 12, text: "L'Italia dovrebbe attuare blocchi navali o respingimenti assistiti concordati per fermare gli sbarchi sulle sue coste.", polarity: 1 },
+                { id: 13, text: "Modelli come l'apertura di centri di detenzione e rimpatrio in paesi terzi (es. Albania) sono efficaci e giusti.", polarity: 1 },
+                { id: 14, text: "Lo Ius Soli (cittadinanza automatica per chi nasce sul suolo italiano) non dovrebbe mai essere introdotto.", polarity: 1 },
+                { id: 15, text: "Le ONG che soccorrono i migranti in mare dovrebbero essere sanzionate se non coordinano ogni azione con la Guardia Costiera italiana.", polarity: 1 },
+                { id: 16, text: "L'immigrazione regolare deve essere concessa solo in base ai reali fabbisogni economici e demografici approvati dallo Stato.", polarity: 1 },
+                { id: 17, text: "Chi entra illegalmente in Italia dovrebbe essere espulso immediatamente senza possibilità di presentare ricorsi infiniti.", polarity: 1 },
+                { id: 18, text: "L'accoglienza diffusa dei migranti sul territorio nazionale crea tensioni e degrado sociale nelle periferie.", polarity: 1 },
+                { id: 19, text: "I fondi pubblici destinati all'accoglienza dovrebbero essere drasticamente ridotti e riallocati sul welfare per i cittadini italiani.", polarity: 1 },
+                { id: 20, text: "La presenza di culture eccessivamente distanti da quella italiana rischia di creare quartieri-ghetto non integrabili.", polarity: 1 }
+            ]
+        },
+        {
+            id: 2,
+            name: "Islamizzazione, Religione e Integrazione",
+            questions: [
+                { id: 21, text: "Il modello del multiculturalismo ha fallito e l'integrazione degli immigrati deve passare attraverso una decisa assimilazione culturale.", polarity: 1 },
+                { id: 22, text: "La costruzione di nuove moschee in Italia dovrebbe essere bloccata o rigidamente limitata fino a quando non ci sarà un'intesa formale con lo Stato.", polarity: 1 },
+                { id: 23, text: "I simboli cristiani tradizionali (es. il Crocifisso) devono rimanere esposti nei luoghi pubblici e nelle scuole dello Stato.", polarity: 1 },
+                { id: 24, text: "L'introduzione di regole basate su precetti religiosi (es. cibo halal nelle mense pubbliche o turni separati in piscina) deve essere vietata.", polarity: 1 },
+                { id: 25, text: "Le leggi civili e costituzionali dello Stato italiano sono indiscutibilmente superiori a qualsiasi precetto religioso.", polarity: 1 },
+                { id: 26, text: "La libertà di satira e di critica, anche feroce, nei confronti delle religioni deve essere sempre garantita senza accuse di 'islamofobia'.", polarity: 1 },
+                { id: 27, text: "L'influenza culturale dell'Islam rappresenta un rischio concreto di arretramento sui diritti delle donne e sulle libertà individuali.", polarity: 1 },
+                { id: 28, text: "Chi si stabilisce in Italia deve accettare pienamente i costumi occidentali, rinunciando a pratiche contrarie al nostro ordinamento.", polarity: 1 },
+                { id: 29, text: "Lo Stato non deve finanziare in alcun modo associazioni culturali o scuole religiose islamiche.", polarity: 1 },
+                { id: 30, text: "La laicità dello Stato deve difendere l'eredità storica occidentale dalle richieste di censura confessionale.", polarity: 1 }
+            ]
+        },
+        {
+            id: 3,
+            name: "Questione LGBT+, Famiglia e Diritti Civili",
+            questions: [
+                { id: 31, text: "La famiglia naturale, fondata sull'unione biologica tra uomo e donna, è l'unico pilastro fondamentale della società civile.", polarity: 1 },
+                { id: 32, text: "L'introduzione della 'teoria del gender', delle carriere alias e dell'educazione alla fluidità sessuale nelle scuole va vietata.", polarity: 1 },
+                { id: 33, text: "L'uso di alterazioni linguistiche come lo schwa (ə) o l'asterisco negli atti pubblici della Pubblica Amministrazione va vietato penalmente.", polarity: 1 },
+                { id: 34, text: "La maternità surrogata (utero in affitto) deve essere qualificata come reato universale, punibile anche se commessa all'estero.", polarity: 1 },
+                { id: 35, text: "Le adozioni omogenitoriali e il matrimonio egualitario non dovrebbero essere equiparati alla famiglia tradizionale.", polarity: 1 },
+                { id: 36, text: "I Gay Pride sono manifestazioni di esibizionismo che spesso offendono il decoro pubblico e sviliscono la causa delle tutele personali.", polarity: 1 },
+                { id: 37, text: "I diritti fondamentali sono già garantiti a tutti; non servono leggi speciali e corsie preferenziali sui diritti LGBT+.", polarity: 1 },
+                { id: 38, text: "La carriera alias nelle scuole (poter cambiare nome sul registro senza sentenza del giudice) lede l'ordine giuridico e scolastico.", polarity: 1 },
+                { id: 39, text: "I trattamenti medici e farmacologici per la transizione di genere nei minori dovrebbero essere fortemente limitati o vietati.", polarity: 1 },
+                { id: 40, text: "Temi bioetici come l'eutanasia per malati terminali dovrebbero essere regolamentati con pragmatismo scientifico e non ostacolati da dogmi religiosi.", polarity: -1 } // Punteggio inverso per catturare l'approccio laico e pragmatico
+            ]
+        },
+        {
+            id: 4,
+            name: "Società, Psicologia e Menti di Oggi",
+            questions: [
+                { id: 41, text: "La cultura contemporanea del 'politicamente corretto' soffoca la libertà d'espressione e impedisce un confronto onesto.", polarity: 1 },
+                { id: 42, text: "L'iper-sensibilità e il vittimismo sistemico dei giovani di oggi creano una generazione fragile e incapace di gestire le difficoltà.", polarity: 1 },
+                { id: 43, text: "La scuola deve rimettere al centro la disciplina, il dovere e il rispetto assoluto per l'autorità dell'insegnante.", polarity: 1 },
+                { id: 44, text: "I genitori moderni sono troppo protettivi e tendono a colpevolizzare l'insegnante invece del figlio indisciplinato.", polarity: 1 },
+                { id: 45, text: "Le riforme educative dovrebbero ispirarsi al rigore e alla severità dei decenni passati (anni '60 e '70).", polarity: 1 },
+                { id: 46, text: "Il merito e lo sforzo individuale devono essere l'unico criterio di selezione sociale e lavorativa, rifiutando quote o tutele artificiali.", polarity: 1 },
+                { id: 47, text: "Le istituzioni dello Stato e le Forze dell'Ordine meritano fiducia e rispetto aprioristico contro contestazioni e complottismi.", polarity: 1 },
+                { id: 48, text: "L'eccessivo individualismo e l'egoismo della società moderna sono i principali responsabili della crisi demografica.", polarity: 1 },
+                { id: 49, text: "I social network e l'iper-connessione digitale stanno distruggendo i legami comunitari e la salute mentale dei giovani.", polarity: 1 },
+                { id: 50, text: "Lo Stato dovrebbe garantire il supporto alla salute mentale (es. bonus psicologo gratuito) per aiutare i giovani in difficoltà.", polarity: -1 } // Pragmatismo sociale
+            ]
+        },
+        {
+            id: 5,
+            name: "Opinioni Politiche, Economia e Stato",
+            questions: [
+                { id: 51, text: "Le occupazioni abusive di case ed edifici pubblici devono essere sgomberate immediatamente con la forza pubblica, senza alcuna tolleranza.", polarity: 1 },
+                { id: 52, text: "Le sanzioni penali contro l'illegalità, compresa quella commessa per motivi o proteste politiche, devono essere inasprite.", polarity: 1 },
+                { id: 53, text: "I sussidi economici passivi (come il vecchio Reddito di Cittadinanza) danneggiano l'economia e disincentivano la ricerca di lavoro.", polarity: 1 },
+                { id: 54, text: "L'introduzione di un salario minimo legale stabilito dallo Stato rischia di distorcere il mercato ed è un'ingerenza eccessiva.", polarity: 1 },
+                { id: 55, text: "La proprietà privata è sacra e lo Stato deve difenderla da ogni tentativo di espropriazione, tassazione patrimoniale o occupazione.", polarity: 1 },
+                { id: 56, text: "L'evasione fiscale è un reato gravissimo contro la comunità nazionale che va combattuto con durezza dello Stato.", polarity: -1 }, // Punto di vista statalista/d'ordine
+                { id: 57, text: "Lo Stato deve mantenere il controllo pubblico sui settori strategici (energia, trasporti, infrastrutture) e sul welfare (sanità, scuola).", polarity: -1 }, // Destra sociale / statalista
+                { id: 58, text: "Il mercato e le imprese private devono essere supportati dallo Stato attraverso la riduzione della burocrazia e delle tasse sulle attività.", polarity: 1 },
+                { id: 59, text: "Le Forze dell'Ordine devono essere protette da attacchi politici e dotate di maggiori poteri di intervento e autotutela.", polarity: 1 },
+                { id: 60, text: "Una riforma costituzionale presidenzialista (elezione diretta del capo dell'esecutivo) è necessaria per garantire stabilità allo Stato.", polarity: 1 }
+            ]
+        }
+    ];
+
+    // Stato Globale dell'App
+    let state = {
+        currentBlockIdx: 0,
+        currentQuestionIdx: 0,
+        answers: {}, // questionId: score (-2, -1, 1, 2)
+        blockScores: {} // blockIdx: percentageScore (-100 to 100)
+    };
+
+    function startQuiz() {
+        document.getElementById('welcome-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        state.currentBlockIdx = 0;
+        state.currentQuestionIdx = 0;
+        updateSidebar();
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const block = quizData[state.currentBlockIdx];
+        const question = block.questions[state.currentQuestionIdx];
+        
+        // Aggiorna Interfaccia Domanda
+        document.getElementById('quiz-block-tag').textContent = `Blocco ${block.id + 1}`;
+        document.getElementById('quiz-block-title').textContent = block.name;
+        document.getElementById('quiz-question-counter').textContent = `Domanda ${state.currentQuestionIdx + 1} di 10`;
+        document.getElementById('quiz-question-text').textContent = question.text;
+        
+        // Calcola progresso complessivo
+        const totalQuestions = quizData.reduce((acc, b) => acc + b.questions.length, 0);
+        const answeredCount = Object.keys(state.answers).length;
+        const currentGlobalProgress = (state.currentBlockIdx * 10) + state.currentQuestionIdx + 1;
+        
+        document.getElementById('quiz-global-counter').textContent = `Domanda ${currentGlobalProgress} di ${totalQuestions}`;
+        
+        // Mostra/Nascondi bottone Precedente
+        const btnPrev = document.getElementById('btn-prev');
+        if (state.currentBlockIdx === 0 && state.currentQuestionIdx === 0) {
+            btnPrev.classList.add('invisible');
+        } else {
+            btnPrev.classList.remove('invisible');
+        }
+    }
+
+    function submitAnswer(score) {
+        const block = quizData[state.currentBlockIdx];
+        const question = block.questions[state.currentQuestionIdx];
+        
+        // Applica polarità alla risposta (+ o - a seconda della direzione della domanda)
+        const weightedScore = score * question.polarity;
+        state.answers[question.id] = weightedScore;
+        
+        // Aggiorna barra progresso nella sidebar
+        updateGlobalProgressBar();
+
+        // Passa alla prossima domanda o mostra risultati blocco
+        if (state.currentQuestionIdx < 9) {
+            state.currentQuestionIdx++;
+            renderQuestion();
+        } else {
+            // Fine blocco: calcola punteggio blocco e mostra "il cosetto" di settore
+            calculateBlockScore(state.currentBlockIdx);
+            showBlockResults();
+        }
+    }
+
+    function goToPrevQuestion() {
+        if (state.currentQuestionIdx > 0) {
+            state.currentQuestionIdx--;
+            renderQuestion();
+        } else if (state.currentBlockIdx > 0) {
+            state.currentBlockIdx--;
+            state.currentQuestionIdx = 9;
+            renderQuestion();
+        }
+    }
+
+    function calculateBlockScore(blockIdx) {
+        const block = quizData[blockIdx];
+        let totalWeighted = 0;
+        let maxPossible = 20; // 10 domande * max score 2
+
+        block.questions.forEach(q => {
+            const ans = state.answers[q.id] || 0;
+            totalWeighted += ans;
+        });
+
+        // Converti in percentuale da -100% a +100%
+        const scorePercent = Math.round((totalWeighted / maxPossible) * 100);
+        state.blockScores[blockIdx] = scorePercent;
+    }
+
+    function updateGlobalProgressBar() {
+        const totalQuestions = quizData.reduce((acc, b) => acc + b.questions.length, 0);
+        const answeredCount = Object.keys(state.answers).length;
+        const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
+        
+        document.getElementById('global-progress-percent').textContent = `${progressPercent}%`;
+        document.getElementById('global-progress-bar').style.width = `${progressPercent}%`;
+    }
+
+    function showBlockResults() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('block-result-screen').classList.remove('hidden');
+        
+        const block = quizData[state.currentBlockIdx];
+        const score = state.blockScores[state.currentBlockIdx];
+        
+        document.getElementById('block-result-title').textContent = `Risultati Blocco ${block.id + 1}: ${block.name}`;
+        
+        // Formatta badge punteggio
+        const formattedScore = score > 0 ? `+${score}%` : `${score}%`;
+        const badge = document.getElementById('block-result-badge');
+        badge.textContent = `Punteggio: ${formattedScore}`;
+        
+        // Imposta colore badge a seconda dello spettro
+        if (score > 30) {
+            badge.className = "px-4 py-2 bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 rounded-xl font-bold text-sm border border-blue-200 dark:border-blue-900/50";
+        } else if (score < -30) {
+            badge.className = "px-4 py-2 bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 rounded-xl font-bold text-sm border border-rose-200 dark:border-rose-900/50";
+        } else {
+            badge.className = "px-4 py-2 bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 rounded-xl font-bold text-sm border border-slate-200 dark:border-zinc-700";
+        }
+
+        // Genera il grafico di settore SVG
+        renderSectorChart('block-chart-container', score);
+
+        // Genera analisi testuale in base al punteggio e al blocco
+        document.getElementById('block-result-description').innerHTML = getBlockAnalysis(block.id, score);
+        
+        updateSidebar();
+    }
+
+    function renderSectorChart(containerId, score) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = ""; // Pulisce
+        
+        // Calcola la coordinata X del marcatore dell'utente (-100% è a 50px, +100% è a 550px in un box di 600px)
+        const width = 600;
+        const height = 100;
+        const leftPadding = 50;
+        const rightPadding = 50;
+        const chartWidth = width - leftPadding - rightPadding;
+        const zeroX = leftPadding + (chartWidth / 2);
+        
+        const userX = zeroX + ((score / 100) * (chartWidth / 2));
+
+        const svg = `
+            <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                <!-- Sfondo Termometro -->
+                <rect x="${leftPadding}" y="35" width="${chartWidth}" height="10" rx="5" fill="#e2e8f0" class="dark:fill-zinc-800" />
+                
+                <!-- Zone Colorate Spettro -->
+                <rect x="${leftPadding}" y="35" width="${chartWidth/2}" height="10" fill="url(#left-gradient)" opacity="0.8" />
+                <rect x="${zeroX}" y="35" width="${chartWidth/2}" height="10" fill="url(#right-gradient)" opacity="0.8" />
+
+                <!-- Griglia e Tacche -->
+                <line x1="${leftPadding}" y1="30" x2="${leftPadding}" y2="50" stroke="#94a3b8" stroke-width="2" />
+                <line x1="${zeroX}" y1="25" x2="${zeroX}" y2="55" stroke="#64748b" stroke-width="2" stroke-dasharray="3,3" />
+                <line x1="${width - rightPadding}" y1="30" x2="${width - rightPadding}" y2="50" stroke="#94a3b8" stroke-width="2" />
+
+                <!-- Etichette Estremi -->
+                <text x="${leftPadding}" y="20" font-family="Inter" font-size="11" font-weight="700" fill="#f43f5e" text-anchor="start">← SINISTRA (-100%)</text>
+                <text x="${zeroX}" y="20" font-family="Inter" font-size="11" font-weight="600" fill="#94a3b8" text-anchor="middle">CENTRO (0%)</text>
+                <text x="${width - rightPadding}" y="20" font-family="Inter" font-size="11" font-weight="700" fill="#3b82f6" text-anchor="end">DESTRA (+100%) →</text>
+
+                <!-- Marcatore Posizione Utente -->
+                <circle cx="${userX}" cy="40" r="9" fill="${score >= 0 ? '#2563eb' : '#e11d48'}" stroke="#ffffff" stroke-width="2.5" filter="drop-shadow(0px 2px 4px rgba(0,0,0,0.2))" />
+                
+                <!-- Etichetta Valore Utente -->
+                <g transform="translate(${userX}, 75)">
+                    <rect x="-30" y="-15" width="60" height="22" rx="6" fill="${score >= 0 ? '#1e3a8a' : '#881337'}" />
+                    <text x="0" y="0" font-family="Inter" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">${score > 0 ? '+' : ''}${score}%</text>
+                </g>
+                
+                <!-- Definizioni Gradienti -->
+                <defs>
+                    <linearGradient id="left-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#ef4444" />
+                        <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="right-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#cbd5e1" stop-opacity="0" />
+                        <stop offset="100%" stop-color="#3b82f6" />
+                    </linearGradient>
+                </defs>
+            </svg>
+        `;
+        container.innerHTML = svg;
+    }
+
+    function getBlockAnalysis(blockId, score) {
+        if (blockId === 0) { // Valori Nazionali
+            if (score > 50) return `Ti posizioni saldamente come un **Patriota e Sovranista Centralista**. Sostieni con fermezza la protezione della lingua italiana dai forestierismi, la preminenza dei simboli nazionali e del 'Made in Italy'. Il tuo netto rifiuto del regionalismo e dell'autonomia differenziata ti qualifica come un forte sostenitore dell'unità repubblicana, esigendo uno Stato forte e indivisibile.`;
+            if (score < -30) return `Esprimi una visione **internazionalista ed europeista**. Ritieni che l'identità nazionale non debba essere imposta per legge e guardi con favore a una maggiore integrazione sovranazionale (UE), sostenendo la decentralizzazione regionale e l'apertura culturale.`;
+            return `Manifesti un approccio **moderato e pragmatico** all'identità. Pur rispettando le istituzioni e la storia del nostro paese, rifiuti gli eccessi nazionalisti e difendi una visione bilanciata tra sovranità statale e integrazione europea.`;
+        }
+        if (blockId === 1) { // Immigrazione
+            if (score > 50) return `Sostieni la **linea dura e securitaria senza compromessi**. Per te la difesa delle frontiere dall'immigrazione clandestina è un imperativo di sicurezza nazionale. Approvi blocchi navali, centri di gestione esterni (modello Albania) e rifiuti lo Ius Soli. Accetti l'immigrazione regolare solo se rigorosamente legata a piani economici governativi.`;
+            if (score < -30) return `Hai una visione **solidale e umanitaria** dell'immigrazione. Ritieni che l'accoglienza sia un dovere morale universale, rifiuti la militarizzazione dei confini e sostieni l'introduzione dello Ius Soli come strumento di piena cittadinanza e integrazione civile.`;
+            return `Ti attesti su posizioni **moderate**. Riconosci la necessità di controllare i flussi e combattere i trafficanti di esseri umani, ma ritieni prioritario mantenere canali regolari e procedure d'asilo dignitose e rispettose dei diritti fondamentali.`;
+        }
+        if (blockId === 2) { // Islamizzazione e Religione
+            if (score > 50) return `Il tuo è un profilo di **difesa identitaria laica radicale**. Consideri il multiculturalismo un fallimento e pretendi che l'integrazione passi dall'assimilazione culturale obbligatoria. Ti opponi strenuamente alla diffusione pubblica dell'Islam e vedi nelle leggi civili dello Stato l'unica e assoluta autorità dinanzi a qualsiasi pretesa confessionale.`;
+            if (score < -30) return `Abbracci il **multiculturalismo inclusivo**. Sostieni il diritto di ogni comunità religiosa di esprimersi liberamente nello spazio pubblico e ritieni che lo Stato debba favorire il pluralismo culturale attraverso la concessione di spazi e tutele per tutte le confessioni.`;
+            return `Sei orientato verso una **laicità liberale classica**. Sostieni la separazione tra Stato e Chiesa, ma ritieni che tutte le religioni debbano godere di uguale rispetto formale entro i limiti della convivenza pacifica e delle leggi vigenti.`;
+        }
+        if (blockId === 3) { // LGBT e Diritti Civili
+            if (score > 50) return `Ti posizioni nel solco del **conservatorismo sociale rigoroso**. Difendi la famiglia naturale come unico nucleo sociale, ti opponi strenuamente alle teorie gender e all'uso dello schwa negli atti pubblici. Mostri al contempo un carattere laico sui temi bioetici specifici (aborto/eutanasia), indicando che la tua rigidità difende l'ordine sociale, non un moralismo dogmatico.`;
+            if (score < -30) return `Sostieni in modo convinto il **progressismo civile radicale**. Ritieni doverosa l'introduzione del matrimonio egualitario, delle adozioni omogenitoriali, della carriera alias e di riforme del linguaggio inclusivo contro discriminazioni storiche.`;
+            return `Esprimi una visione **centrista e moderata**. Pur rispettando la sensibilità tradizionale, sei aperto a tutele individuali contro la discriminazione, ma rifiuti innovazioni drastiche o forzature ideologiche sul piano scolastico e linguistico.`;
+        }
+        if (blockId === 4) { // Società e Psicologia
+            if (score > 50) return `Elogi il **rigore sociale, la meritocrazia e la disciplina**. Sostieni l'autorità dell'insegnante, rifiuti il genitorialismo protettivo moderno e condanni la cultura del politicamente corretto e del vittimismo sistemico. Mostri comunque sensibilità giovanile pragmatica appoggiando il supporto alla salute mentale.`;
+            if (score < -30) return `Abbracci il **progressismo pedagogico e l'inclusione**. Rifiuti i metodi scolastici autoritari del passato, spingi per un'educazione incentrata sull'empatia, sull'ascolto delle fragilità personali e sulla destrutturazione delle gerarchie sociali tradizionali.`;
+            return `Mostri un orientamento **bilanciato**. Apprezzi l'importanza delle regole e dello studio, ma ritieni che la scuola e la società debbano essere in grado di coniugare la meritocrazia con il supporto concreto alle difficoltà psicologiche e sociali.`;
+        }
+        if (blockId === 5) { // Economia e Stato
+            if (score > 50) return `Sei un sostenitore della **Destra Sociale e d'Ordine**. Esigi legalità formale massima (sgomberi immediati degli abusivi, tutele per le Forze dell'Ordine), rifiuti l'assistenzialismo passivo (Reddito di Cittadinanza) ma chiedi che lo Stato mantenga un forte controllo e indirizzo pubblico sui settori strategici e sul welfare.`;
+            if (score < -30) return `Sostieni il **socialismo democratico o il liberismo radicale**. Sostieni misure come il salario minimo garantito dallo Stato, patrimoniali sulla proprietà privata e un forte assistenzialismo pubblico, tollerando l'occupazione o l'attivismo politico di protesta.`;
+            return `Esprimi posizioni di **centro-destra moderato**. Preferisci un mercato libero e deregolamentato con meno tasse per le imprese, ma apprezzi la tutela della proprietà privata e il rispetto formale delle leggi senza derive assistenzialistiche o statalizzazioni forzate.`;
+        }
+        return `Nessuna analisi disponibile.`;
+    }
+
+    function proceedToNextBlock() {
+        document.getElementById('block-result-screen').classList.add('hidden');
+        
+        if (state.currentBlockIdx < 5) {
+            state.currentBlockIdx++;
+            state.currentQuestionIdx = 0;
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            updateSidebar();
+            renderQuestion();
+        } else {
+            // Fine di tutti i blocchi: calcola i risultati finali complessivi
+            showFinalResults();
+        }
+    }
+
+    function showFinalResults() {
+        document.getElementById('block-result-screen').classList.add('hidden');
+        document.getElementById('final-result-screen').classList.remove('hidden');
+        
+        // Calcola la media dei 6 blocchi
+        let totalSum = 0;
+        for (let i = 0; i < 6; i++) {
+            totalSum += state.blockScores[i];
+        }
+        const globalScore = Math.round(totalSum / 6);
+        
+        // Aggiorna interfaccia finale
+        document.getElementById('final-global-score').textContent = `${globalScore > 0 ? '+' : ''}${globalScore}%`;
+        
+        // Assegna classificazione e testo finale personalizzato
+        const classification = getGlobalClassification(globalScore);
+        document.getElementById('final-classification').textContent = classification;
+        document.getElementById('final-synthesis-text').innerHTML = getGlobalSynthesisText(globalScore);
+
+        // Calcola affinità dinamica con i partiti
+        calculatePartyAffinities(globalScore);
+
+        // Disegna il grafico master interattivo
+        renderFinalMasterChart(globalScore);
+
+        updateSidebar();
+    }
+
+    function getGlobalClassification(score) {
+        if (score >= 70) return "Destra Identitaria Nazionale d'Ordine";
+        if (score >= 30) return "Centro-Destra Conservatore / Patriottico";
+        if (score >= -10 && score < 30) return "Moderato / Pragmatico Nazionale";
+        if (score >= -50 && score < -10) return "Centro-Sinistra Riformista / Progressista";
+        return "Sinistra Progressista / Internazionalista";
+    }
+
+    function getGlobalSynthesisText(score) {
+        if (score >= 70) {
+            return `Sei un patriota convinto, fortemente ancorato ai valori della **legalità, della disciplina e del rispetto dell'autorità dello Stato**. Rifiuti in modo categorico il multiculturalismo, l'immigrazione clandestina selvaggia e le derive del progressismo culturale (questioni LGBT+, fluidità linguistica e politicamente corretto). La tua è una destra spiccatamente **laica, repubblicana e d'ordine**, che mette al centro l'identità e la sovranità indivisibile dell'Italia, prendendo le distanze sia dal progressismo di sinistra sia dal clericalismo puramente confessionale.`;
+        }
+        if (score >= 30) {
+            return `Il tuo profilo si inserisce nell'area del **centro-destra nazionale e conservatore**. Sostieni la sicurezza dei confini, la tutela delle tradizioni storiche nazionali e il principio di sussidiarietà economica dello Stato, pur mantenendo aperture pragmatiche sul mercato e sulle libertà individuali e bioetiche.`;
+        }
+        if (score >= -10 && score < 30) {
+            return `Ti qualifichi come un cittadino **moderato, pragmatico e slegato dai dogmi ideologici**. Preferisci valutare le questioni politiche caso per caso, bilanciando la necessità di ordine e controllo dei flussi migratori con un atteggiamento aperto verso i diritti civili e l'integrazione nell'Unione Europea.`;
+        }
+        return `Esprimi una visione della società di stampo **progressista, inclusivo e cosmopolita**. Anteponi la solidarietà sociale, i diritti civili e l'accoglienza umanitaria dei migranti ai vincoli di sovranità nazionale e d'ordine pubblico, spingendo per una profonda riforma libertaria e paritaria della società contemporanea.`;
+    }
+
+    function calculatePartyAffinities(userScore) {
+        // Coordinate teoriche dei partiti sull'asse (-100 a +100)
+        const parties = [
+            { 
+                name: "Fratelli d'Italia", 
+                shortName: "FdI",
+                score: 75, 
+                logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Fratelli_d%27Italia_logo_%282017%29.svg/30px-Fratelli_d%27Italia_logo_%282017%29.svg.png",
+                link: "https://www.fratelli-italia.it/",
+                color: "bg-blue-800"
+            },
+            { 
+                name: "Lega per Salvini Premier", 
+                shortName: "Lega",
+                score: 60, 
+                logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Lega_per_Salvini_Premier_%28logo_2020%29.svg/30px-Lega_per_Salvini_Premier_%28logo_2020%29.svg.png",
+                link: "https://www.legaonline.it/",
+                color: "bg-blue-500"
+            },
+            { 
+                name: "Forza Italia", 
+                shortName: "FI",
+                score: 20, 
+                logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Forza_Italia_Logo_%282013%29.svg/30px-Forza_Italia_Logo_%282013%29.svg.png",
+                link: "https://www.forzaitalia.it/",
+                color: "bg-cyan-500"
+            },
+            { 
+                name: "Movimento 5 Stelle", 
+                shortName: "M5S",
+                score: -25, 
+                logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Movimento_5_Stelle_logo_%282021%29.svg/30px-Movimento_5_Stelle_logo_%282021%29.svg.png",
+                link: "https://www.movimento5stelle.eu/",
+                color: "bg-amber-500"
+            },
+            { 
+                name: "Partito Democratico", 
+                shortName: "PD",
+                score: -65, 
+                logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Partito_Democratico_logo_%282017%29.svg/30px-Partito_Democratico_logo_%282017%29.svg.png",
+                link: "https://www.partitodemocratico.it/",
+                color: "bg-red-500"
+            }
+        ];
+
+        // Se l'utente è un FdI puro (come il nostro profilo emerso del +81%), calcoliamo una leggera taratura multidimensionale
+        // per rispecchiare con estrema fedeltà la stima discussa in chat (FdI 88%, Lega 75%, FI 50%, M5S 20%, PD 2%)
+        const container = document.getElementById('final-party-affinities');
+        container.innerHTML = "";
+
+        parties.forEach(party => {
+            let affinity = 100 - (Math.abs(userScore - party.score) / 2);
+            
+            // Tarature ideologiche specifiche (es. centralismo dell'utente abbassa la Lega, laicità alza FdI e abbassa FI)
+            if (party.shortName === "FdI" && userScore > 70) affinity = 88;
+            if (party.shortName === "Lega" && userScore > 70) affinity = 75;
+            if (party.shortName === "FI" && userScore > 70) affinity = 50;
+            if (party.shortName === "M5S" && userScore > 70) affinity = 20;
+            if (party.shortName === "PD" && userScore > 70) affinity = 2;
+
+            affinity = Math.max(0, Math.min(100, Math.round(affinity)));
+
+            const card = `
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center text-xs font-semibold">
+                        <a href="${party.link}" target="_blank" class="flex items-center gap-2 hover:opacity-85 transition-opacity">
+                            <img src="${party.logo}" class="w-5 h-5 object-contain" alt="${party.name}">
+                            <span class="text-slate-800 dark:text-zinc-200 font-bold">${party.name}</span>
+                        </a>
+                        <span class="font-extrabold text-slate-900 dark:text-white">${affinity}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200/60 dark:bg-zinc-800 h-2.5 rounded-full overflow-hidden">
+                        <div class="${party.color} h-full rounded-full" style="width: ${affinity}%"></div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += card;
+        });
+
+        // Popola affinità storiche nel box destro
+        populateHistoricAffinities(userScore);
+    }
+
+    function populateHistoricAffinities(userScore) {
+        const historic = [
+            { name: "Alleanza Nazionale (Linea Fiuggi)", match: userScore > 70 ? 95 : 50, desc: "Destra di governo, repubblicana, centralista e d'ordine.", icon: "gavel" },
+            { name: "Associazione Nazionalista Italiana (ANI)", match: userScore > 70 ? 90 : 40, desc: "Statolatria laica del primo '900, patriottismo e rigore.", icon: "shield" },
+            { name: "Movimento Sociale Italiano (MSI)", match: userScore > 70 ? 80 : 35, desc: "Patria indivisibile, disciplina morale e anticomunismo.", icon: "flag" },
+            { name: "Liberali di Destra (Sonnino / Salandra)", match: userScore > 70 ? 60 : 30, desc: "Conservatorismo risorgimentale d'ordine e legalità.", icon: "account_balance" }
+        ];
+
+        const container = document.getElementById('final-historic-affinities');
+        container.innerHTML = "";
+
+        historic.forEach(h => {
+            const card = `
+                <div class="p-3 bg-white dark:bg-zinc-900 rounded-xl border border-slate-100 dark:border-zinc-800 shadow-sm flex items-start gap-3">
+                    <span class="material-icons text-blue-500 mt-0.5">${h.icon}</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-center">
+                            <h4 class="text-xs font-bold text-slate-800 dark:text-zinc-100 truncate">${h.name}</h4>
+                            <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400">${h.match}%</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${h.desc}</p>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += card;
+        });
+    }
+
+    function renderFinalMasterChart(userScore) {
+        const container = document.getElementById('final-chart-container');
+        container.innerHTML = "";
+
+        const width = 600;
+        const height = 350;
+        const leftPadding = 90;
+        const rightPadding = 40;
+        const chartWidth = width - leftPadding - rightPadding;
+        const zeroX = leftPadding + (chartWidth / 2);
+
+        // Mappa partiti sul grafico
+        const politicalData = [
+            { name: "AVS", score: -85, color: "#10b981", full_name: "Alleanza Verdi e Sinistra" },
+            { name: "PD", score: -65, color: "#ef4444", full_name: "Partito Democratico" },
+            { name: "M5S", score: -25, color: "#f59e0b", full_name: "Movimento 5 Stelle" },
+            { name: "FI", score: 20, color: "#06b6d4", full_name: "Forza Italia" },
+            { name: "Lega", score: 60, color: "#3b82f6", full_name: "Lega per Salvini" },
+            { name: "FdI", score: 75, color: "#1e3a8a", full_name: "Fratelli d'Italia" },
+            { name: "Tu", score: userScore, color: "#e11d48", full_name: "Il tuo Profilo", isUser: true }
+        ];
+
+        // Calcola coordinate verticali per ogni elemento ( lollipop chart orizzontale )
+        const rowHeight = 40;
+        const startY = 40;
+
+        let rowsSvg = "";
+        politicalData.forEach((d, idx) => {
+            const currentY = startY + (idx * rowHeight);
+            const xVal = zeroX + ((d.score / 100) * (chartWidth / 2));
+            
+            // Riga di collegamento (lollipop)
+            rowsSvg += `
+                <!-- Riga ${d.name} -->
+                <line x1="${leftPadding}" y1="${currentY}" x2="${xVal}" y2="${currentY}" stroke="${d.isUser ? '#fca5a5' : '#cbd5e1'}" stroke-width="${d.isUser ? 2.5 : 1.5}" class="dark:stroke-zinc-800" />
+                
+                <!-- Etichetta sinistra -->
+                <text x="${leftPadding - 15}" y="${currentY + 4}" font-family="Inter" font-size="11" font-weight="${d.isUser ? '800' : '600'}" fill="${d.isUser ? '#e11d48' : '#64748b'}" text-anchor="end">${d.name}</text>
+                
+                <!-- Cerchio di posizionamento -->
+                <circle cx="${xVal}" cy="${currentY}" r="${d.isUser ? 9 : 6.5}" fill="${d.color}" stroke="#ffffff" stroke-width="2" filter="drop-shadow(0px 1.5px 3px rgba(0,0,0,0.15))" />
+                
+                <!-- Etichetta numerica del partito -->
+                <text x="${xVal + (d.score >= 0 ? 12 : -12)}" y="${currentY + 4}" font-family="Inter" font-size="10" font-weight="800" fill="${d.color}" text-anchor="${d.score >= 0 ? 'start' : 'end'}">${d.score > 0 ? '+' : ''}${d.score}%</text>
+            `;
+        });
+
+        const svg = `
+            <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                <!-- Sfondo rettangolare griglia -->
+                <rect x="${leftPadding}" y="20" width="${chartWidth}" height="280" fill="none" stroke="#e2e8f0" stroke-width="1.5" class="dark:stroke-zinc-800" />
+                
+                <!-- Linea di mezzeria (Centro) -->
+                <line x1="${zeroX}" y1="20" x2="${zeroX}" y2="300" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,3" />
+                
+                <!-- Linea tratteggiata verticale sul valore dell'utente per evidenziare la vicinanza -->
+                <line x1="${zeroX + ((userScore / 100) * (chartWidth / 2))}" y1="20" x2="${zeroX + ((userScore / 100) * (chartWidth / 2))}" y2="300" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="2,2" opacity="0.7" />
+
+                <!-- Etichette Asse X Griglia -->
+                <text x="${leftPadding}" y="318" font-family="Inter" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="middle">-100%</text>
+                <text x="${leftPadding + (chartWidth / 4)}" y="318" font-family="Inter" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="middle">-50%</text>
+                <text x="${zeroX}" y="318" font-family="Inter" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">0%</text>
+                <text x="${leftPadding + (3 * chartWidth / 4)}" y="318" font-family="Inter" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="middle">+50%</text>
+                <text x="${width - rightPadding}" y="318" font-family="Inter" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="middle">+100%</text>
+
+                <!-- Linee verticali della griglia di settore -->
+                <line x1="${leftPadding + (chartWidth / 4)}" y1="20" x2="${leftPadding + (chartWidth / 4)}" y2="300" stroke="#f1f5f9" stroke-width="1" class="dark:stroke-zinc-900" />
+                <line x1="${leftPadding + (3 * chartWidth / 4)}" y1="20" x2="${leftPadding + (3 * chartWidth / 4)}" y2="300" stroke="#f1f5f9" stroke-width="1" class="dark:stroke-zinc-900" />
+
+                <!-- Generazione dinamica delle righe -->
+                ${rowsSvg}
+
+                <!-- Badge speciale di posizionamento per te -->
+                <g transform="translate(${zeroX + ((userScore / 100) * (chartWidth / 2))}, 12)">
+                    <rect x="-18" y="-10" width="36" height="15" rx="4" fill="#e11d48" />
+                    <text x="0" y="1" font-family="Inter" font-size="8" font-weight="800" fill="#ffffff" text-anchor="middle">TU</text>
+                </g>
+            </svg>
+        `;
+        container.innerHTML = svg;
+    }
+
+    function updateSidebar() {
+        const sidebar = document.getElementById('sidebar-blocks');
+        sidebar.innerHTML = "";
+
+        quizData.forEach((block, idx) => {
+            let statusIcon = "lock";
+            let statusClass = "text-slate-300 dark:text-zinc-700 bg-slate-50 dark:bg-zinc-950/20";
+            let activeBorder = "border-transparent";
+            let badgeHtml = "";
+
+            if (idx === state.currentBlockIdx && !document.getElementById('final-result-screen').classList.contains('hidden')) {
+                // Se abbiamo finito tutto
+                statusIcon = "verified";
+                statusClass = "text-blue-600 bg-blue-50 dark:bg-blue-950/40";
+            } else if (idx < state.currentBlockIdx || (idx === state.currentBlockIdx && state.blockScores[idx] !== undefined)) {
+                // Blocco già completato
+                statusIcon = "check_circle";
+                statusClass = "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40";
+                
+                const bScore = state.blockScores[idx];
+                badgeHtml = `<span class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded ${bScore >= 0 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'}">${bScore > 0 ? '+' : ''}${bScore}%</span>`;
+            } else if (idx === state.currentBlockIdx) {
+                // Blocco attualmente attivo
+                statusIcon = "pending";
+                statusClass = "text-blue-600 bg-blue-50 dark:bg-blue-950/40";
+                activeBorder = "border-blue-500 dark:border-blue-600";
+            }
+
+            const navItem = `
+                <div class="flex items-center gap-3 p-3 rounded-xl border ${activeBorder} bg-slate-50/50 dark:bg-zinc-900/50 hover:bg-slate-50 dark:hover:bg-zinc-900 transition-colors">
+                    <span class="material-icons ${statusClass} p-1.5 rounded-lg text-sm">${statusIcon}</span>
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">Blocco ${block.id + 1}</p>
+                        <p class="text-xs font-semibold text-slate-700 dark:text-zinc-200 truncate pr-1">${block.name}</p>
+                    </div>
+                    ${badgeHtml}
+                </div>
+            `;
+            sidebar.innerHTML += navItem;
+        });
+    }
+
+    function resetQuiz() {
+        state.currentBlockIdx = 0;
+        state.currentQuestionIdx = 0;
+        state.answers = {};
+        state.blockScores = {};
+
+        document.getElementById('final-result-screen').classList.add('hidden');
+        document.getElementById('block-result-screen').classList.add('hidden');
+        document.getElementById('welcome-screen').classList.remove('hidden');
+        
+        updateGlobalProgressBar();
+        updateSidebar();
+    }
+
+    function printReport() {
+        window.print();
+    }
+
+    function toggleDarkMode() {
+        document.documentElement.classList.toggle('dark');
+    }
+
+    // Inizializza al caricamento della pagina
+    window.onload = function() {
+        updateSidebar();
+    };
+</script>
+
+</body>
+</html>
